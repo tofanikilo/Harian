@@ -1,0 +1,19 @@
+{
+  "name": "Absensi & Upah Pekerja Harian",
+  "short_name": "Absensi Proyek",
+  "description": "Aplikasi absensi harian, jam masuk/pulang (08:00-16:00 = 1 hari, 08:00-22:00 = 2 hari), lembur, kasbon, dan rekap upah mingguan.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f1f5f9",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

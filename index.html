@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Absensi & Upah Pekerja Harian</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --secondary: #2563eb;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      padding: 16px 18px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.18);
+    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 5px 0 0; font-size: 0.85rem; opacity: 0.92; line-height: 1.4; }
+    .rule-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--secondary);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+    .install-bar {
+      display: none;
+      background: #ecfdf5;
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .install-bar.show { display: flex; flex-wrap: wrap; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab-btn {
+      flex: 1;
+      padding: 11px 8px;
+      border: 1px solid var(--border);
+      background: #e2e8f0;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.88rem;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--secondary); color: #fff; border-color: var(--secondary); }
+    .card {
+      background: var(--card);
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      margin-bottom: 14px;
+    }
+    .card h3 { margin: 0 0 12px; font-size: 1.05rem; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+    }
+    button { width: auto; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: var(--secondary); color: #fff; border: none; }
+    .btn-success { background: var(--success); color: #fff; border: none; }
+    .btn-danger { background: var(--danger); color: #fff; border: none; padding: 6px 10px; font-size: 0.8rem; }
+    .btn-full { width: 100%; padding: 12px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { border: 1px solid var(--border); padding: 8px; vertical-align: middle; }
+    th { background: #f8fafc; font-weight: 700; text-align: left; white-space: nowrap; }
+    .num { text-align: right; white-space: nowrap; }
+    .center { text-align: center; }
+    .hidden { display: none; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .pill-2 { background: #dbeafe; color: #1e40af; }
+    .pill-1 { background: #dcfce7; color: #166534; }
+    .pill-half { background: #fef3c7; color: #92400e; }
+    .pill-0 { background: #fee2e2; color: #991b1b; }
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat-label { font-size: 0.75rem; color: var(--muted); }
+    .stat-val { font-size: 1.05rem; font-weight: 800; margin-top: 2px; }
+    .muted-note { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Aplikasi Absensi & Upah Pekerja Harian</h1>
+      <p>Dapat diinstal ke layar utama HP • Tersimpan otomatis di perangkat (offline-ready)</p>
+    </header>
+
+    <div id="install-bar" class="install-bar">
+      <div>
+        <strong>Pasang Aplikasi ke HP</strong>
+        <div style="font-size:0.8rem; color:#166534;">Buka langsung seperti aplikasi tanpa alamat browser.</div>
+      </div>
+      <button id="btn-install" class="btn-success">Instal Aplikasi</button>
+    </div>
+
+    <div class="rule-banner">
+      <strong>Aturan Hitungan Hari Kerja:</strong>
+      <b>Kode 1</b> = Kerja Normal (Masuk <b>08:00</b> – Pulang <b>16:00</b> → <b>1 hari kerja</b>) •
+      <b>Kode 2</b> = Kerja Full Malam (Masuk <b>08:00</b> – Pulang <b>22:00</b> → <b>2 hari kerja</b>) •
+      <b>Kode 0.5</b> = Setengah Hari (<b>0,5 hari</b>) •
+      <b>Kode 0</b> = Izin/Alpa (<b>0 hari</b>).
+      Jika Anda mengisi <b>Jam Masuk & Jam Pulang</b>, sistem otomatis menghitung hari kerjanya.
+    </div>
+
+    <div class="tabs">
+      <button id="tab-btn-absensi" class="tab-btn active" onclick="switchTab('absensi')">1. Absensi Harian</button>
+      <button id="tab-btn-pekerja" class="tab-btn" onclick="switchTab('pekerja')">2. Data Pekerja</button>
+      <button id="tab-btn-rekap" class="tab-btn" onclick="switchTab('rekap')">3. Rekap Upah</button>
+    </div>
+
+    <section id="tab-absensi" class="card">
+      <h3>Input Absensi, Jam Masuk/Pulang, Lembur & Kasbon</h3>
+      <div class="form-grid">
+        <div>
+          <label for="tgl-absen">Tanggal Absensi</label>
+          <input type="date" id="tgl-absen" onchange="renderAbsensi()" />
+        </div>
+        <div>
+          <label for="tarif-lembur-default">Tarif Lembur / Jam (Rp)</label>
+          <input type="number" id="tarif-lembur-default" value="20000" min="0" step="1000" onchange="saveTarifLembur()" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama & Posisi</th>
+              <th>Jam Masuk</th>
+              <th>Jam Pulang</th>
+              <th>Hari Kerja</th>
+              <th>Lembur (Jam)</th>
+              <th>Kasbon (Rp)</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-absensi"></tbody>
+        </table>
+      </div>
+      <div class="muted-note">
+        * Jika Jam Masuk ≤ 08:00 dan Jam Pulang ≥ 22:00, Hari Kerja otomatis terisi <b>2</b>. Jika Jam Pulang ≥ 16:00 (dan &lt; 22:00), otomatis <b>1</b>. Anda juga bisa mengubah langsung dropdown <b>Hari Kerja</b>.
+      </div>
+      <br />
+      <button class="btn-success btn-full" onclick="simpanAbsensi()">Simpan Absensi Tanggal Ini</button>
+    </section>
+
+    <section id="tab-pekerja" class="card hidden">
+      <h3>Daftar & Tambah Pekerja</h3>
+      <div class="form-grid">
+        <div>
+          <label for="nama-pekerja">Nama Pekerja</label>
+          <input type="text" id="nama-pekerja" placeholder="Contoh: Hendra" />
+        </div>
+        <div>
+          <label for="posisi-pekerja">Posisi / Keahlian</label>
+          <select id="posisi-pekerja">
+            <option value="Kepala Tukang">Kepala Tukang</option>
+            <option value="Tukang Las / Baja">Tukang Las / Baja</option>
+            <option value="Tukang Batu / Kayu">Tukang Batu / Kayu</option>
+            <option value="Helper / Kenek">Helper / Kenek</option>
+          </select>
+        </div>
+        <div>
+          <label for="upah-harian">Upah Harian (Rp)</label>
+          <input type="number" id="upah-harian" placeholder="Contoh: 150000" min="0" step="5000" />
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn-primary btn-full" onclick="tambahPekerja()">+ Tambah Pekerja</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama</th>
+              <th>Posisi</th>
+              <th class="num">Upah Harian</th>
+              <th class="center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-pekerja"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-rekap" class="card hidden">
+      <h3>Rekap Upah & Kasbon Periode</h3>
+      <div class="form-grid">
+        <div>
+          <label for="tgl-mulai">Dari Tanggal</label>
+          <input type="date" id="tgl-mulai" />
+        </div>
+        <div>
+          <label for="tgl-akhir">Sampai Tanggal</label>
+          <input type="date" id="tgl-akhir" />
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn-primary btn-full" onclick="renderRekap()">Hitung Rekap</button>
+        </div>
+      </div>
+
+      <div class="summary-strip" id="summary-rekap"></div>
+
+      <div class="table-wrap">
+        <table id="tabel-rekap">
+          <thead>
+            <tr>
+              <th>Nama</th>
+              <th class="num">Total Hari</th>
+              <th class="num">Lembur (Jam)</th>
+              <th class="num">Upah Pokok</th>
+              <th class="num">Uang Lembur</th>
+              <th class="num">Kasbon</th>
+              <th class="num">Gaji Bersih</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-rekap"></tbody>
+        </table>
+      </div>
+      <br />
+      <button class="btn-success" onclick="exportCSV()">Unduh Laporan Excel (CSV)</button>
+    </section>
+  </div>
+
+  <script>
+    const KEY_WORKERS = 'pwa_proyek_workers_v1';
+    const KEY_ATT = 'pwa_proyek_att_v1';
+    const KEY_RATE = 'pwa_proyek_rate_v1';
+
+    let workers = JSON.parse(localStorage.getItem(KEY_WORKERS)) || [
+      { id: 1, nama: 'Wiji', posisi: 'Tukang Las / Baja', upah: 160000 },
+      { id: 2, nama: 'Piin', posisi: 'Helper / Kenek', upah: 120000 }
+    ];
+    let attendance = JSON.parse(localStorage.getItem(KEY_ATT)) || {};
+    let tarifLembur = Number(localStorage.getItem(KEY_RATE) || 20000);
+
+    function toLocalDateStr(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    const todayStr = toLocalDateStr();
+    const weekAgo = new Date();
+    weekAgo.setDate(weekAgo.getDate() - 6);
+
+    document.getElementById('tgl-absen').value = todayStr;
+    document.getElementById('tgl-mulai').value = toLocalDateStr(weekAgo);
+    document.getElementById('tgl-akhir').value = todayStr;
+    document.getElementById('tarif-lembur-default').value = tarifLembur;
+
+    function formatRp(n) {
+      return 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
+    }
+
+    function saveAll() {
+      localStorage.setItem(KEY_WORKERS, JSON.stringify(workers));
+      localStorage.setItem(KEY_ATT, JSON.stringify(attendance));
+      localStorage.setItem(KEY_RATE, String(tarifLembur));
+    }
+
+    function saveTarifLembur() {
+      tarifLembur = Number(document.getElementById('tarif-lembur-default').value || 0);
+      saveAll();
+    }
+
+    function switchTab(name) {
+      ['absensi', 'pekerja', 'rekap'].forEach((t) => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+        document.getElementById('tab-btn-' + t).classList.toggle('active', t === name);
+      });
+      if (name === 'absensi') renderAbsensi();
+      if (name === 'pekerja') renderPekerja();
+      if (name === 'rekap') renderRekap();
+    }
+
+    function timeToMinutes(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return null;
+      const [h, m] = hhmm.split(':').map(Number);
+      if (Number.isNaN(h) || Number.isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function hitungHariDariJam(masukStr, pulangStr) {
+      const mIn = timeToMinutes(masukStr);
+      const mOut = timeToMinutes(pulangStr);
+      if (mIn === null || mOut === null) return null;
+      // Masuk <= 08:00 (480) dan Pulang >= 22:00 (1320) => 2 hari kerja
+      if (mIn <= 480 && mOut >= 1320) return 2;
+      const durasiJam = (mOut - mIn) / 60;
+      if (durasiJam <= 0) return 0;
+      if (mOut >= 960 || durasiJam >= 7.5) return 1; // Pulang >= 16:00 (960) atau kerja penuh
+      if (durasiJam >= 3.5) return 0.5;
+      return 0;
+    }
+
+    function onTimeChange(workerId) {
+      const masukVal = document.getElementById(`masuk-${workerId}`).value;
+      const pulangVal = document.getElementById(`pulang-${workerId}`).value;
+      const hariSelect = document.getElementById(`hari-${workerId}`);
+      const autoHari = hitungHariDariJam(masukVal, pulangVal);
+      if (autoHari !== null) {
+        hariSelect.value = String(autoHari);
+      }
+    }
+
+    function tambahPekerja() {
+      const nama = document.getElementById('nama-pekerja').value.trim();
+      const posisi = document.getElementById('posisi-pekerja').value;
+      const upah = Number(document.getElementById('upah-harian').value);
+      if (!nama || !upah || upah <= 0) {
+        alert('Mohon isi nama pekerja dan upah harian yang valid.');
+        return;
+      }
+      workers.push({ id: Date.now(), nama, posisi, upah });
+      saveAll();
+      document.getElementById('nama-pekerja').value = '';
+      document.getElementById('upah-harian').value = '';
+      renderPekerja();
+    }
+
+    function hapusPekerja(id) {
+      if (!confirm('Hapus data pekerja ini?')) return;
+      workers = workers.filter((w) => w.id !== id);
+      saveAll();
+      renderPekerja();
+    }
+
+    function renderPekerja() {
+      const tbody = document.getElementById('tbody-pekerja');
+      if (!workers.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="center">Belum ada data pekerja.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = workers.map((w, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${w.nama}</strong></td>
+          <td>${w.posisi}</td>
+          <td class="num">${formatRp(w.upah)}</td>
+          <td class="center"><button class="btn-danger" onclick="hapusPekerja(${w.id})">Hapus</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAbsensi() {
+      const tgl = document.getElementById('tgl-absen').value || todayStr;
+      const dayRec = attendance[tgl] || {};
+      const tbody = document.getElementById('tbody-absensi');
+
+      if (!workers.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="center">Tambahkan pekerja dulu di tab Data Pekerja.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = workers.map((w) => {
+        const rec = dayRec[w.id] || { masuk: '08:00', pulang: '16:00', hari: 1, lembur: 0, kasbon: 0 };
+        return `
+          <tr>
+            <td><strong>${w.nama}</strong><br><span style="font-size:0.76rem; color:#64748b;">${w.posisi} • ${formatRp(w.upah)}/hr</span></td>
+            <td><input type="time" id="masuk-${w.id}" value="${rec.masuk || ''}" onchange="onTimeChange(${w.id})" /></td>
+            <td><input type="time" id="pulang-${w.id}" value="${rec.pulang || ''}" onchange="onTimeChange(${w.id})" /></td>
+            <td>
+              <select id="hari-${w.id}">
+                <option value="1" ${Number(rec.hari) === 1 ? 'selected' : ''}>1 (08:00–16:00)</option>
+                <option value="2" ${Number(rec.hari) === 2 ? 'selected' : ''}>2 (08:00–22:00)</option>
+                <option value="0.5" ${Number(rec.hari) === 0.5 ? 'selected' : ''}>0.5 (Setengah)</option>
+                <option value="0" ${Number(rec.hari) === 0 ? 'selected' : ''}>0 (Izin/Alpa)</option>
+              </select>
+            </td>
+            <td><input type="number" id="lembur-${w.id}" value="${rec.lembur ?? 0}" min="0" step="0.5" style="width:78px;" /></td>
+            <td><input type="number" id="kasbon-${w.id}" value="${rec.kasbon ?? 0}" min="0" step="5000" style="width:115px;" /></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function simpanAbsensi() {
+      const tgl = document.getElementById('tgl-absen').value;
+      if (!tgl) {
+        alert('Pilih tanggal absensi terlebih dahulu.');
+        return;
+      }
+      attendance[tgl] = attendance[tgl] || {};
+      workers.forEach((w) => {
+        attendance[tgl][w.id] = {
+          masuk: document.getElementById(`masuk-${w.id}`).value,
+          pulang: document.getElementById(`pulang-${w.id}`).value,
+          hari: Number(document.getElementById(`hari-${w.id}`).value),
+          lembur: Number(document.getElementById(`lembur-${w.id}`).value || 0),
+          kasbon: Number(document.getElementById(`kasbon-${w.id}`).value || 0)
+        };
+      });
+      saveAll();
+      alert(`Absensi tanggal ${tgl} berhasil disimpan.`);
+    }
+
+    function renderRekap() {
+      const mulai = document.getElementById('tgl-mulai').value;
+      const akhir = document.getElementById('tgl-akhir').value;
+      const rate = Number(document.getElementById('tarif-lembur-default').value || tarifLembur || 0);
+      const tbody = document.getElementById('tbody-rekap');
+      const summaryEl = document.getElementById('summary-rekap');
+
+      let sumHari = 0, sumLembur = 0, sumPokok = 0, sumUangLembur = 0, sumKasbon = 0, sumBersih = 0;
+
+      const rowsHtml = workers.map((w) => {
+        let totalHari = 0, totalLembur = 0, totalKasbon = 0;
+        for (const [tgl, mapWorker] of Object.entries(attendance)) {
+          if ((!mulai || tgl >= mulai) && (!akhir || tgl <= akhir) && mapWorker[w.id]) {
+            totalHari += Number(mapWorker[w.id].hari || 0);
+            totalLembur += Number(mapWorker[w.id].lembur || 0);
+            totalKasbon += Number(mapWorker[w.id].kasbon || 0);
+          }
+        }
+        const upahPokok = totalHari * Number(w.upah || 0);
+        const uangLembur = totalLembur * rate;
+        const gajiBersih = upahPokok + uangLembur - totalKasbon;
+
+        sumHari += totalHari;
+        sumLembur += totalLembur;
+        sumPokok += upahPokok;
+        sumUangLembur += uangLembur;
+        sumKasbon += totalKasbon;
+        sumBersih += gajiBersih;
+
+        return `
+          <tr>
+            <td><strong>${w.nama}</strong><br><span style="font-size:0.75rem; color:#64748b;">${w.posisi}</span></td>
+            <td class="num">${totalHari} hari</td>
+            <td class="num">${totalLembur} jam</td>
+            <td class="num">${formatRp(upahPokok)}</td>
+            <td class="num">${formatRp(uangLembur)}</td>
+            <td class="num" style="color:#b91c1c;">-${formatRp(totalKasbon)}</td>
+            <td class="num"><strong>${formatRp(gajiBersih)}</strong></td>
+          </tr>
+        `;
+      }).join('');
+
+      summaryEl.innerHTML = `
+        <div class="stat-box"><div class="stat-label">Total Hari Kerja</div><div class="stat-val">${sumHari} hari</div></div>
+        <div class="stat-box"><div class="stat-label">Total Jam Lembur</div><div class="stat-val">${sumLembur} jam</div></div>
+        <div class="stat-box"><div class="stat-label">Total Kasbon</div><div class="stat-val" style="color:#b91c1c;">${formatRp(sumKasbon)}</div></div>
+        <div class="stat-box"><div class="stat-label">Total Gaji Bersih</div><div class="stat-val" style="color:#15803d;">${formatRp(sumBersih)}</div></div>
+      `;
+
+      tbody.innerHTML = rowsHtml + `
+        <tr style="background:#f1f5f9; font-weight:700;">
+          <td>TOTAL KESELURUHAN</td>
+          <td class="num">${sumHari} hari</td>
+          <td class="num">${sumLembur} jam</td>
+          <td class="num">${formatRp(sumPokok)}</td>
+          <td class="num">${formatRp(sumUangLembur)}</td>
+          <td class="num" style="color:#b91c1c;">-${formatRp(sumKasbon)}</td>
+          <td class="num">${formatRp(sumBersih)}</td>
+        </tr>
+      `;
+    }
+
+    function exportCSV() {
+      const rows = document.querySelectorAll('#tabel-rekap tr');
+      const lines = Array.from(rows).map((tr) => {
+        const cols = Array.from(tr.querySelectorAll('th, td'));
+        return cols.map((c) => '"' + c.innerText.replace(/\s+/g, ' ').trim().replace(/"/g, '""') + '"').join(',');
+      });
+      const blob = new Blob([lines.join('
+')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Rekap_Upah_${document.getElementById('tgl-mulai').value}_sd_${document.getElementById('tgl-akhir').value}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('install-bar').classList.add('show');
+    });
+
+    document.getElementById('btn-install').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('install-bar').classList.remove('show');
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    renderAbsensi();
+  </script>
+</body>
+</html>
